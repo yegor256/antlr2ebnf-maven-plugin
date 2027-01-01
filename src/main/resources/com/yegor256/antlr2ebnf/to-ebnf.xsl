@@ -28,7 +28,7 @@
     <xsl:variable name="s" select="tokenize($specials, ',')"/>
     <xsl:variable name="r">
       <xsl:choose>
-        <xsl:when test="index-of($s, $t)">
+        <xsl:when test="$s = $t">
           <xsl:text>'</xsl:text>
           <xsl:value-of select="upper-case($t)"/>
           <xsl:text>'</xsl:text>
@@ -61,7 +61,7 @@
         <xsl:value-of select="string-join($s, ', ')"/>
         <xsl:value-of select="'&#10;'"/>
       </xsl:if>
-      <xsl:apply-templates select="g:production[not(index-of($s, @name))]"/>
+      <xsl:apply-templates select="g:production[not($s = @name)]"/>
     </xsl:element>
   </xsl:template>
   <xsl:template match="g:production">
