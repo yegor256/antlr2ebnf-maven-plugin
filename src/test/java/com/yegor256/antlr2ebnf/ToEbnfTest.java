@@ -57,16 +57,18 @@ final class ToEbnfTest {
 
     @Test
     void ordinaryReferencesRemainUnchanged() throws Exception {
-        final String grammar = String.join(
-            "",
-            "<grammar xmlns='http://www.w3.org/2001/03/XPath/grammar'>",
-            "<production name='start'><ref name='eol'/></production>",
-            "<production name='eol'><charCode value='A'/></production>",
-            "</grammar>"
-        );
         MatcherAssert.assertThat(
             "An unlisted term is still rendered as a production",
-            ToEbnfTest.render(grammar, "tab"),
+            ToEbnfTest.render(
+                String.join(
+                    "",
+                    "<grammar xmlns='http://www.w3.org/2001/03/XPath/grammar'>",
+                    "<production name='start'><ref name='eol'/></production>",
+                    "<production name='eol'><charCode value='A'/></production>",
+                    "</grammar>"
+                ),
+                "tab"
+            ),
             Matchers.allOf(
                 Matchers.containsString("<eol> :="),
                 Matchers.not(Matchers.containsString("'EOL'"))
@@ -77,15 +79,18 @@ final class ToEbnfTest {
     private static String render(final String grammar, final String specials) throws Exception {
         final Transformer transformer = TransformerFactory.newInstance().newTransformer(
             new StreamSource(
-                ToEbnfTest.class.getResource("/com/yegor256/antlr2ebnf/to-ebnf.xsl").toExternalForm()
+                ToEbnfTest.class.getResource("/com/yegor256/antlr2ebnf/to-ebnf.xsl")
+                    .toExternalForm()
             )
         );
         transformer.setParameter("specials", specials);
         transformer.setParameter("margin", 100);
-        final StringWriter result = new StringWriter();
-        transformer.transform(new StreamSource(new StringReader(grammar)), new StreamResult(result));
-        return result.toString().lines()
-            .filter(line -> !line.startsWith("%"))
-            .collect(Collectors.joining("\n"));
+        try (StringReader reader = new StringReader(grammar);
+            StringWriter result = new StringWriter()) {
+            transformer.transform(new StreamSource(reader), new StreamResult(result));
+            return result.toString().lines()
+                .filter(line -> !line.startsWith("%"))
+                .collect(Collectors.joining(System.lineSeparator()));
+        }
     }
 }
