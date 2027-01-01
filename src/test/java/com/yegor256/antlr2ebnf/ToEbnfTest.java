@@ -85,8 +85,10 @@ final class ToEbnfTest {
         );
         transformer.setParameter("specials", specials);
         transformer.setParameter("margin", 100);
-        try (StringReader reader = new StringReader(grammar);
-            StringWriter result = new StringWriter()) {
+        try (
+            StringReader reader = new StringReader(grammar);
+            StringWriter result = new StringWriter()
+        ) {
             transformer.transform(new StreamSource(reader), new StreamResult(result));
             return result.toString().lines()
                 .filter(line -> !line.startsWith("%"))
